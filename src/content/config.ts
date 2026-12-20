@@ -59,4 +59,22 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { papers, games, volunteers, projects };
+const experiences = defineCollection({
+  schema: z.object({
+    role: z.string(),
+    organization: z.string(),
+    team: z.string().optional(),
+    time: z.string(),
+    current: z.boolean().default(false),
+    description: z.string().optional(),
+    date: z.coerce.date(), // 用于排序
+    // —— 中文版本可选覆盖字段（不写则 fallback 到英文版）——
+    role_zh: z.string().optional(),
+    organization_zh: z.string().optional(),
+    team_zh: z.string().optional(),
+    time_zh: z.string().optional(),
+    description_zh: z.string().optional(),
+  }),
+});
+
+export const collections = { papers, experiences, games, volunteers, projects };

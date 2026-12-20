@@ -14,32 +14,54 @@ const { title, description, github, tags = [], year } = Astro.props;
 const repoName = github.split('/').filter(Boolean).slice(-1)[0];
 ---
 
-<li class="card">
-  <h3>
-    <a href={github} target="_blank" rel="noopener">{title}</a>
-  </h3>
+<li class="card project-card">
+  <div class="proj-top">
+    <h3>
+      <a href={github} target="_blank" rel="noopener">{title}</a>
+    </h3>
+    {year && <span class="proj-year">{year}</span>}
+  </div>
 
   <p class="meta">
     <a href={github} target="_blank" rel="noopener" class="repo-link">
       github.com/.../{repoName}
     </a>
-    {year ? ` · ${year}` : null}
   </p>
 
-  {description ? (
-    <p>{description}</p>
-  ) : null}
+  {description ? <p class="desc">{description}</p> : null}
 
   {tags.length > 0 ? (
-    <p class="tags">
+    <div class="tags">
       {tags.map((t) => (
         <span class="tag">{t}</span>
       ))}
-    </p>
+    </div>
   ) : null}
 </li>
 
 <style>
-  .card h3 { margin-bottom: 0.25rem; }
-  .repo-link { font-family: var(--font-mono); font-size: 0.85rem; }
+  .proj-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .proj-top h3 {
+    margin: 0 0 0.25rem;
+  }
+  .proj-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+  .repo-link {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+  .desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+    color: var(--color-fg-soft);
+    line-height: 1.65;
+  }
 </style>

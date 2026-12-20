@@ -24,32 +24,81 @@ const displayDescription = lang === 'zh' && description_zh ? description_zh : de
 ---
 
 <li class="card volunteer-card">
-  <img src={image} alt={`${displayTitle} photo`} class="photo" />
+  <div class="photo-frame">
+    <img src={image} alt={`${displayTitle} photo`} class="photo" loading="lazy" />
+  </div>
   <div class="info">
-    <h3>{displayTitle}</h3>
-    <p class="meta">{displayTime}</p>
-    <p>{displayDescription}</p>
+    <div class="card-head">
+      <h3>{displayTitle}</h3>
+      <span class="time-badge">{displayTime}</span>
+    </div>
+    <p class="desc">{displayDescription}</p>
   </div>
 </li>
 
 <style>
   .volunteer-card {
+    padding: 0;
+    overflow: hidden;
     display: flex;
-    gap: 1.25rem;
-    align-items: flex-start;
+    flex-direction: column;
   }
+
+  .photo-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #ffffff;
+    border-bottom: 1px solid var(--color-border);
+  }
+
   .photo {
-    width: 240px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 10px;
-    flex-shrink: 0;
-    background: var(--color-border);
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.45s var(--ease-out);
   }
-  .info { flex: 1; min-width: 0; }
-  .info h3 { margin-top: 0; }
-  @media (max-width: 520px) {
-    .volunteer-card { flex-direction: column; }
-    .photo { width: 100%; height: 200px; }
+
+  .volunteer-card:hover .photo {
+    transform: scale(1.025);
+  }
+
+  .info {
+    padding: 1.15rem 1.25rem 1.25rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .time-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .desc {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.7;
+    color: var(--color-fg-soft);
   }
 </style>

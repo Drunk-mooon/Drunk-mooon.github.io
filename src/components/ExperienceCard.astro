@@ -1,0 +1,181 @@
+---
+interface Props {
+  role: string;
+  organization: string;
+  team?: string;
+  time: string;
+  current?: boolean;
+  description?: string;
+  lang?: 'en' | 'zh';
+  role_zh?: string;
+  organization_zh?: string;
+  team_zh?: string;
+  time_zh?: string;
+  description_zh?: string;
+}
+
+const {
+  role,
+  organization,
+  team,
+  time,
+  current = false,
+  description,
+  lang = 'en',
+  role_zh,
+  organization_zh,
+  team_zh,
+  time_zh,
+  description_zh,
+} = Astro.props;
+
+const displayRole = lang === 'zh' && role_zh ? role_zh : role;
+const displayOrg = lang === 'zh' && organization_zh ? organization_zh : organization;
+const displayTeam = lang === 'zh' && team_zh ? team_zh : team;
+const displayTime = lang === 'zh' && time_zh ? time_zh : time;
+const displayDesc = lang === 'zh' && description_zh ? description_zh : description;
+---
+
+<li class="exp-item">
+  <span class:list={['exp-dot', { 'is-current': current }]} aria-hidden="true"></span>
+  <div class="card exp-card">
+    <div class="exp-top">
+      <div class="exp-heading">
+        <h3>{displayRole}</h3>
+        <p class="exp-org">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <strong>{displayOrg}</strong>
+          {displayTeam && (
+            <>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>{displayTeam}</span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <span class:list={['exp-time', { 'is-current': current }]}>
+        {current && <span class="live-pulse" aria-hidden="true"></span>}
+        {displayTime}
+      </span>
+    </div>
+
+    {displayDesc && <p class="exp-desc">{displayDesc}</p>}
+  </div>
+</li>
+
+<style>
+  .exp-item {
+    position: relative;
+  }
+
+  .exp-dot {
+    position: absolute;
+    left: -1.45rem;
+    top: 1.48rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    border: 2.5px solid var(--color-bg);
+    box-shadow: 0 0 0 2px var(--color-accent-border);
+  }
+
+  .exp-dot.is-current {
+    background: var(--color-live);
+    box-shadow: 0 0 0 3px var(--color-live-soft);
+  }
+
+  .exp-card {
+    padding: 1.2rem 1.45rem;
+  }
+
+  .exp-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .exp-heading h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+  }
+
+  .exp-org {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-muted);
+  }
+
+  .exp-org svg {
+    width: 14px;
+    height: 14px;
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .exp-org strong {
+    color: var(--color-fg-soft);
+    font-weight: 600;
+  }
+
+  .sep {
+    color: var(--color-faint);
+  }
+
+  .exp-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .exp-time.is-current {
+    background: var(--color-live-soft);
+    border-color: color-mix(in srgb, var(--color-live) 28%, transparent);
+    color: var(--color-live);
+  }
+
+  .live-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-live);
+    animation: pulse-ring 2.4s ease-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 50%, transparent); }
+    70% { box-shadow: 0 0 0 6px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  .exp-desc {
+    margin: 0.75rem 0 0;
+    color: var(--color-fg-soft);
+    font-size: 0.93rem;
+    line-height: 1.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-pulse { animation: none; }
+  }
+</style>

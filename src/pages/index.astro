@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ExperienceCard from '../components/ExperienceCard.astro';
 import PaperCard from '../components/PaperCard.astro';
 import GameCard from '../components/GameCard.astro';
 import VolunteerCard from '../components/VolunteerCard.astro';
@@ -7,6 +8,9 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 
 // 收集所有内容，按时间倒序
+const experiences = (await getCollection('experiences'))
+  .sort((a, b) => +b.data.date - +a.data.date);
+
 const papers = (await getCollection('papers'))
   .sort((a, b) => b.data.year - a.data.year || +b.data.date - +a.data.date);
 
@@ -18,26 +22,39 @@ const projects = (await getCollection('projects'))
 
 const volunteers = (await getCollection('volunteers'))
   .sort((a, b) => +b.data.date - +a.data.date);
+
+const hobbies = [
+  '🎮 PC GAME',
+  '🎸 Guitar',
+  '✨ ACG',
+  '🏀 Basketball & NBA',
+  '📚 Reading',
+];
 ---
 
 <Base title="Yang Ziyue">
   {/* ============ 区块 1：个人简介与照片 ============ */}
   <section id="about" class="hero">
-    <img src="/images/avatar.png" alt="Yang Ziyue" class="avatar" />
+    <div class="avatar-wrap">
+      <img src="/images/avatar.png" alt="Yang Ziyue" class="avatar" />
+    </div>
     <h1>Yang Ziyue</h1>
     <p class="subtitle">
       Master Student @ SJTU · AI Agents · Indie Game Developer
     </p>
-    <p class="bio">
-      I am a master's student in the School of Computer Science at Shanghai Jiao Tong University. I'm studying at <a href="http://speechlab.sjtu.edu.cn/" target="_blank" rel="noopener">X-lance lab</a> under the guidance of <a href="https://coai-sjtu.github.io/" target="_blank" rel="noopener">Professor Chen Lu</a>
-    </p>
-    <p class="bio">
-      Welcome to my personal sites. Here includes <a href="#papers">Research Papers</a>,
-      <a href="#games">Games Made</a>, my <a href="#honors">Honors</a>,
-      and my <a href="#volunteer">Volunteer Work</a>.
-      My research interests lie in scientific research agents and reinforcement learning.
-      Additionally, I am an entry-level game developer who has undertaken program and design roles for several independent games.
-    </p>
+
+    <div class="bio-group">
+      <p class="bio">
+        I am a master's student in the School of Computer Science at Shanghai Jiao Tong University. I'm studying at <a href="http://speechlab.sjtu.edu.cn/" target="_blank" rel="noopener">X-lance lab</a> under the guidance of <a href="https://coai-sjtu.github.io/" target="_blank" rel="noopener">Professor Chen Lu</a>
+      </p>
+      <p class="bio">
+        Welcome to my personal sites. Here includes <a href="#papers">Research Papers</a>,
+        <a href="#games">Games Made</a>, my <a href="#honors">Honors</a>,
+        and my <a href="#volunteer">Volunteer Work</a>.
+        My research interests lie in scientific research agents and reinforcement learning.
+        Additionally, I am an entry-level game developer who has undertaken program and design roles for several independent games.
+      </p>
+    </div>
 
     {/* 个性签名（书法体）—— 直接分区，不加「个人签名：」之类的标签 */}
     <blockquote class="signature">
@@ -48,9 +65,25 @@ const volunteers = (await getCollection('volunteers'))
     </blockquote>
 
     <div class="links">
-      <a href="mailto:yang-_-ziyue@sjtu.edu.cn">✉️ Email</a>
-      <a href="https://github.com/Drunk-mooon" target="_blank" rel="noopener">🐙 GitHub</a>
-      <a href="https://twitter.com/DrunkMooon_" target="_blank" rel="noopener">🐦 Twitter</a>
+      <a href="mailto:yang-_-ziyue@sjtu.edu.cn" class="social-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        Email
+      </a>
+      <a href="https://github.com/Drunk-mooon" target="_blank" rel="noopener" class="social-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+        </svg>
+        GitHub
+      </a>
+      <a href="https://twitter.com/DrunkMooon_" target="_blank" rel="noopener" class="social-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path>
+        </svg>
+        Twitter
+      </a>
     </div>
   </section>
 
@@ -58,18 +91,31 @@ const volunteers = (await getCollection('volunteers'))
 
   {/* ============ 区块 2：论文 ============ */}
   <section id="papers">
-    <h2>📄 Papers</h2>
-    <p class="lead">Arrange in descending order of publication year.</p>
-    <blockquote class="epigraph">
-      I am Amadeus, the Amadeus that dreams.
-      <footer>— <cite>Steins;Gate</cite></footer>
-    </blockquote>
+    <div class="section-header">
+      <div class="section-title-row">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </span>
+        <h2>Papers</h2>
+        <span class="section-count">{papers.length}</span>
+      </div>
+      <p class="lead">Arrange in descending order of publication year.</p>
+      <blockquote class="epigraph">
+        I am Amadeus, the Amadeus that dreams.
+        <footer>— <cite>Steins;Gate</cite></footer>
+      </blockquote>
+    </div>
 
     {papers.length === 0 ? (
       <p class="empty">还没有论文。在 <code>src/content/papers/</code> 下新建 <code>.md</code> 文件即可添加。</p>
     ) : (
       <ul class="cards">
-        {papers.map(p => (
+        {papers.map((p) => (
           <PaperCard
             title={p.data.title}
             authors={p.data.authors}
@@ -89,20 +135,74 @@ const volunteers = (await getCollection('volunteers'))
 
   <hr class="divider" />
 
-  {/* ============ 区块 3：游戏 ============ */}
+  {/* ============ 区块 3：实习经历 ============ */}
+  <section id="experience">
+    <div class="section-header">
+      <div class="section-title-row">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </span>
+        <h2>Experience</h2>
+        <span class="section-count">{experiences.length}</span>
+      </div>
+      <p class="lead">Industry and research internship experience.</p>
+      <blockquote class="epigraph">
+        A future is not given to you. It is something you must take for yourself.
+        <footer>— Pod 042, <cite>NieR:Automata</cite></footer>
+      </blockquote>
+    </div>
+
+    {experiences.length === 0 ? (
+      <p class="empty">No experience entries yet. Add a <code>.md</code> file under <code>src/content/experiences/</code>.</p>
+    ) : (
+      <ul class="timeline">
+        {experiences.map((e) => (
+          <ExperienceCard
+            role={e.data.role}
+            organization={e.data.organization}
+            team={e.data.team}
+            time={e.data.time}
+            current={e.data.current}
+            description={e.data.description}
+          />
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <hr class="divider" />
+
+  {/* ============ 区块 4：游戏 ============ */}
   <section id="games">
-    <h2>🎮 Games</h2>
-    <p class="lead">Game demos that I have participated in or independently produced.</p>
-    <blockquote class="epigraph">
-      This is somewhere to be. This is all you have, but it's still something.
-      <footer>— <cite>Disco Elysium</cite></footer>
-    </blockquote>
+    <div class="section-header">
+      <div class="section-title-row">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          </svg>
+        </span>
+        <h2>Games</h2>
+        <span class="section-count">{games.length}</span>
+      </div>
+      <p class="lead">Game demos that I have participated in or independently produced.</p>
+      <blockquote class="epigraph">
+        This is somewhere to be. This is all you have, but it's still something.
+        <footer>— <cite>Disco Elysium</cite></footer>
+      </blockquote>
+    </div>
 
     {games.length === 0 ? (
       <p class="empty">还没有游戏。在 <code>src/content/games/</code> 下新建 <code>.md</code> 文件即可添加。</p>
     ) : (
-      <ul class="cards">
-        {games.map(g => (
+      <ul class="cards-grid">
+        {games.map((g) => (
           <GameCard
             title={g.data.title}
             cover={g.data.cover}
@@ -120,26 +220,39 @@ const volunteers = (await getCollection('volunteers'))
 
   <hr class="divider" />
 
-  {/* ============ 区块 4：个人荣誉（开源项目暂时下线，代码保留见下方注释） ============ */}
+  {/* ============ 区块 5：个人荣誉（开源项目暂时下线，代码保留见下方注释） ============ */}
   <section id="honors">
-    <h2>🏆 Honors</h2>
-    <p class="lead">Scholarships and awards I have received.</p>
-    <blockquote class="epigraph">
-      It's the kind of thing that makes you glad you stopped and smelled the pine trees along the way.
-      <footer>— Gabbro, <cite>Outer Wilds</cite></footer>
-    </blockquote>
+    <div class="section-header">
+      <div class="section-title-row">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="6"></circle>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+          </svg>
+        </span>
+        <h2>Honors</h2>
+        <span class="section-count">6</span>
+      </div>
+      <p class="lead">Scholarships and awards I have received.</p>
+      <blockquote class="epigraph">
+        It's the kind of thing that makes you glad you stopped and smelled the pine trees along the way.
+        <footer>— Gabbro, <cite>Outer Wilds</cite></footer>
+      </blockquote>
+    </div>
 
-    <ul class="honors">
-      <li><span class="honor-year">2026</span><span>Outstanding Graduate of Shanghai Jiao Tong University (Class of 2026)</span></li>
-      <li><span class="honor-year">2025</span><span>Tang Zhongying Scholarship</span></li>
-      <li><span class="honor-year">2024</span><span>Huawei Scholarship</span></li>
-      <li><span class="honor-year">2024</span><span>SJTU Undergraduate Second-Class Excellence Scholarship, AY 2023–2024 (Top 10%)</span></li>
-      <li><span class="honor-year">2024</span><span>Honorable Mention, MCM/ICM (Mathematical Contest in Modeling)</span></li>
-      <li><span class="honor-year">2023</span><span>First Prize, "Shanshu Cup" Collegiate Mathematical Modeling Elite League</span></li>
-    </ul>
+    <div class="honors-card">
+      <ul class="honors">
+        <li><span class="honor-year">2026</span><span class="honor-title">Outstanding Graduate of Shanghai Jiao Tong University (Class of 2026)</span></li>
+        <li><span class="honor-year">2025</span><span class="honor-title">Tang Zhongying Scholarship</span></li>
+        <li><span class="honor-year">2024</span><span class="honor-title">Huawei Scholarship</span></li>
+        <li><span class="honor-year">2024</span><span class="honor-title">SJTU Undergraduate Second-Class Excellence Scholarship, AY 2023–2024 (Top 10%)</span></li>
+        <li><span class="honor-year">2024</span><span class="honor-title">Honorable Mention, MCM/ICM (Mathematical Contest in Modeling)</span></li>
+        <li><span class="honor-year">2023</span><span class="honor-title">First Prize, "Shanshu Cup" Collegiate Mathematical Modeling Elite League</span></li>
+      </ul>
+    </div>
   </section>
 
-  {/* ============ 区块 4（备用）：开源项目，暂时下线，恢复时与导航/简介锚点一起换回 ============
+  {/* ============ 区块 5（备用）：开源项目，暂时下线，恢复时与导航/简介锚点一起换回 ============
   <section id="projects">
     <h2>🛠 Open Source Projects</h2>
     <p class="lead">The open-source projects that I maintain or primarily participate in on GitHub.</p>
@@ -164,24 +277,34 @@ const volunteers = (await getCollection('volunteers'))
       </ul>
     )}
   </section>
-  ============ 区块 4（备用）结束 ============ */}
+  ============ 区块 5（备用）结束 ============ */}
 
   <hr class="divider" />
 
-  {/* ============ 区块 5：志愿项目 ============ */}
+  {/* ============ 区块 6：志愿项目 ============ */}
   <section id="volunteer">
-    <h2>🤝 Volunteer Work</h2>
-    <p class="lead">Volunteer programs that I have taken part in.</p>
-    <blockquote class="epigraph">
-      There ain't no shame in looking for a better world.
-      <footer>— Arthur Morgan, <cite>Red Dead Redemption 2</cite></footer>
-    </blockquote>
+    <div class="section-header">
+      <div class="section-title-row">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+        <h2>Volunteer Work</h2>
+        <span class="section-count">{volunteers.length}</span>
+      </div>
+      <p class="lead">Volunteer programs that I have taken part in.</p>
+      <blockquote class="epigraph">
+        There ain't no shame in looking for a better world.
+        <footer>— Arthur Morgan, <cite>Red Dead Redemption 2</cite></footer>
+      </blockquote>
+    </div>
 
     {volunteers.length === 0 ? (
       <p class="empty">还没有志愿项目。在 <code>src/content/volunteers/</code> 下新建 <code>.md</code> 文件即可添加。</p>
     ) : (
-      <ul class="cards">
-        {volunteers.map(v => (
+      <ul class="cards-grid">
+        {volunteers.map((v) => (
           <VolunteerCard
             title={v.data.title}
             image={v.data.image}
@@ -195,11 +318,13 @@ const volunteers = (await getCollection('volunteers'))
 
   <hr class="divider" />
 
-  {/* ============ 区块 6：爱好（最末，量级最小） ============ */}
+  {/* ============ 区块 7：爱好（最末，量级最小） ============ */}
   <section id="hobbies" class="hobbies">
-    <h2>🌿 Hobbies</h2>
-    <p class="hobby-list">
-      🎮 PC GAME · 🎸 Guitar · ✨ ACG · 🏀 Basketball &amp; NBA · 📚 Reading
-    </p>
+    <h2>Hobbies</h2>
+    <ul class="hobby-pills">
+      {hobbies.map((item) => (
+        <li class="hobby-pill">{item}</li>
+      ))}
+    </ul>
   </section>
 </Base>

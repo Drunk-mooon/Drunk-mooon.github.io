@@ -21,60 +21,203 @@ function renderInline(s: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-  return esc.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return esc.replace(/\*\*(.+?)\*\*/g, '<strong class="author-self">$1</strong>');
 }
+
 const authorsHtml = renderInline(authors);
+const isPreprint = /arxiv|preprint/i.test(venue);
+const hasLinks = Boolean(pdf || code || project || poster);
 ---
 
-<li class="card">
+<li class="card paper-card">
+  <div class="paper-top">
+    <span class:list={['venue-badge', { 'is-preprint': isPreprint }]}>
+      <span class="venue-name">{venue}</span>
+      <span class="venue-year">{year}</span>
+    </span>
+  </div>
+
   <h3>{title}</h3>
 
-  {/* venue 单独成行：只加粗、不加背景框 */}
-  <p class="venue">
-    <strong class="venue-name">{venue}</strong>
-    <span class="venue-year">{year}</span>
-  </p>
-
-  <p class="meta">
+  <p class="meta authors">
     <span set:html={authorsHtml}></span>
   </p>
 
-  {tldr && <p class="tldr">{tldr}</p>}
+  {tldr && (
+    <div class="tldr">
+      <span class="tldr-label">TL;DR</span>
+      <p>{tldr}</p>
+    </div>
+  )}
+
   {abstract && <p class="abstract">{abstract}</p>}
-  <p class="links">
-    {pdf && <a href={pdf} target="_blank" rel="noopener">📄 PDF</a>}
-    {code && <a href={code} target="_blank" rel="noopener">💻 Code</a>}
-    {project && <a href={project} target="_blank" rel="noopener">🌐 Project</a>}
-    {poster && <a href={poster} target="_blank" rel="noopener">🖼 Poster</a>}
-  </p>
+
+  {hasLinks && (
+    <div class="links">
+      {pdf && (
+        <a href={pdf} target="_blank" rel="noopener" class="action-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          PDF
+        </a>
+      )}
+      {code && (
+        <a href={code} target="_blank" rel="noopener" class="action-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          Code
+        </a>
+      )}
+      {project && (
+        <a href={project} target="_blank" rel="noopener" class="action-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          Project
+        </a>
+      )}
+      {poster && (
+        <a href={poster} target="_blank" rel="noopener" class="action-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          Poster
+        </a>
+      )}
+    </div>
+  )}
 </li>
 
 <style>
-  .abstract { color: var(--color-fg); font-size: 0.95rem; margin: 0.5rem 0; }
-
-  .tldr {
-    font-size: 0.95rem;
-    margin: 0.6rem 0;
-    padding: 0.5rem 0.85rem;
-    border-left: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-    background: var(--color-card);
-    color: var(--color-fg);
-    border-radius: 0 8px 8px 0;
+  .paper-card {
+    position: relative;
+    overflow: hidden;
   }
 
-  .venue {
-    margin: 0.4rem 0 0.5rem;
-    font-size: 0.9rem;
+  .paper-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-accent-border);
+    transition: background-color 0.2s ease, top 0.2s ease, bottom 0.2s ease;
+  }
+
+  .paper-card:hover::before {
+    background: var(--color-accent);
+    top: 10px;
+    bottom: 10px;
+  }
+
+  .paper-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .venue-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.2rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    background: var(--color-seal-soft);
+    border: 1px solid var(--color-seal-border);
+    color: var(--color-seal);
+  }
+
+  .venue-badge.is-preprint {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border-strong);
     color: var(--color-muted);
   }
+
   .venue-name {
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
+
   .venue-year {
     font-family: var(--font-mono);
-    color: var(--color-muted);
-    font-size: 0.9rem;
-    margin-left: 0.5rem;
+    font-size: 0.75rem;
     font-weight: 500;
+    opacity: 0.88;
+  }
+
+  .authors {
+    margin: 0.45rem 0 0;
+    font-size: 0.89rem;
+    color: var(--color-muted);
+    line-height: 1.62;
+  }
+
+  .authors :global(.author-self) {
+    color: var(--color-fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-border);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .tldr {
+    margin: 0.85rem 0 0;
+    padding: 0.72rem 0.95rem;
+    border-radius: 10px;
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+
+  .tldr-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    padding: 0.14rem 0.45rem;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .tldr p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.64;
+    color: var(--color-fg-soft);
+  }
+
+  .abstract {
+    color: var(--color-fg-soft);
+    font-size: 0.92rem;
+    margin: 0.65rem 0 0;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 560px) {
+    .tldr {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
   }
 </style>
