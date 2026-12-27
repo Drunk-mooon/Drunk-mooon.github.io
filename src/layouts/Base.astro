@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
+  wide?: boolean;
 }
 
 const isZh = Astro.url.pathname.startsWith('/zh');
@@ -15,6 +16,7 @@ const {
   description = isZh
     ? '杨子越的个人主页 — 研究论文、实习经历、独立游戏与荣誉。'
     : 'Personal website of Yang Ziyue — research, experience, games, and honors.',
+  wide = false,
 } = Astro.props;
 ---
 
@@ -53,7 +55,7 @@ const {
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body class:list={[{ 'is-wide-page': wide }]}>
     <div class="page-backdrop" aria-hidden="true"></div>
     <Nav />
     <main class="container">

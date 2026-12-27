@@ -330,10 +330,18 @@ const hobbies = [
 
   {/* ============ 区块 7：爱好 ============ */}
   <section id="hobbies" class="hobbies">
-    <h2>爱好</h2>
+    <h2>
+      <a href="/zh/hobbies/" class="hobbies-heading-link">
+        <span>爱好</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="7 7 17 7 17 17"></polyline>
+        </svg>
+      </a>
+    </h2>
     <ul class="hobby-pills">
       {hobbies.map((item) => (
-        <li class="hobby-pill">{item}</li>
+        <li><span class="hobby-pill">{item}</span></li>
       ))}
     </ul>
   </section>

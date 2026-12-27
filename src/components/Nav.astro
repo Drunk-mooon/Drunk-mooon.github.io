@@ -1,29 +1,41 @@
 ---
-// i18n：根据 URL 路径判断当前语言，渲染对应语言的导航 + 主题切换 + 语言切换
-const path = Astro.url.pathname;
-const isZh = path.startsWith('/zh');
+// i18n：根据 URL 路径判断当前语言与是否处于子页面，渲染对应导航 + 主题切换 + 语言切换
+const rawPath = Astro.url.pathname;
+const isZh = rawPath === '/zh' || rawPath.startsWith('/zh/');
+const isHome = rawPath === '/' || rawPath === '/zh' || rawPath === '/zh/';
+const isHobbiesArea = rawPath.includes('/hobbies') || rawPath.includes('/gallery');
+
+const homeBase = isZh ? '/zh/' : '/';
+const hobbiesHref = isZh ? '/zh/hobbies/' : '/hobbies/';
+const anchor = (id: string) => (isHome ? `#${id}` : `${homeBase}#${id}`);
 
 const links = isZh
   ? [
-      { href: '#about', label: '关于' },
-      { href: '#papers', label: '论文' },
-      { href: '#experience', label: '经历' },
-      { href: '#games', label: '游戏' },
-      { href: '#honors', label: '荣誉' },
-      { href: '#volunteer', label: '志愿' },
-      { href: '#hobbies', label: '爱好' },
+      { href: anchor('about'), label: '关于', id: 'about' },
+      { href: anchor('papers'), label: '论文', id: 'papers' },
+      { href: anchor('experience'), label: '经历', id: 'experience' },
+      { href: anchor('games'), label: '游戏', id: 'games' },
+      { href: anchor('honors'), label: '荣誉', id: 'honors' },
+      { href: anchor('volunteer'), label: '志愿', id: 'volunteer' },
+      { href: hobbiesHref, label: '爱好', id: 'hobbies' },
     ]
   : [
-      { href: '#about', label: 'About' },
-      { href: '#papers', label: 'Papers' },
-      { href: '#experience', label: 'Experience' },
-      { href: '#games', label: 'Games' },
-      { href: '#honors', label: 'Honors' },
-      { href: '#volunteer', label: 'Volunteer' },
-      { href: '#hobbies', label: 'Hobbies' },
+      { href: anchor('about'), label: 'About', id: 'about' },
+      { href: anchor('papers'), label: 'Papers', id: 'papers' },
+      { href: anchor('experience'), label: 'Experience', id: 'experience' },
+      { href: anchor('games'), label: 'Games', id: 'games' },
+      { href: anchor('honors'), label: 'Honors', id: 'honors' },
+      { href: anchor('volunteer'), label: 'Volunteer', id: 'volunteer' },
+      { href: hobbiesHref, label: 'Hobbies', id: 'hobbies' },
     ];
 
-const switchHref = isZh ? '/' : '/zh/';
+const cleanPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const switchHref = isZh
+  ? cleanPath.replace(/^\/zh/, '') || '/'
+  : cleanPath === '/'
+    ? '/zh/'
+    : `/zh${cleanPath}`;
+
 const switchLabel = isZh ? 'EN' : '中';
 const switchTitle = isZh ? 'Switch to English' : '切换到中文';
 const themeTitle = isZh ? '切换深浅色主题' : 'Toggle color theme';
@@ -31,7 +43,7 @@ const themeTitle = isZh ? '切换深浅色主题' : 'Toggle color theme';
 
 <header class="nav">
   <div class="nav-inner">
-    <a href="#about" class="brand">
+    <a href={isHome ? '#about' : homeBase} class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
       <span>Yang Ziyue</span>
     </a>
@@ -39,7 +51,12 @@ const themeTitle = isZh ? '切换深浅色主题' : 'Toggle color theme';
     <div class="nav-right">
       <nav aria-label={isZh ? '主导航' : 'Primary navigation'}>
         {links.map((l) => (
-          <a href={l.href} class="nav-link">{l.label}</a>
+          <a
+            href={l.href}
+            class:list={['nav-link', { 'is-active': isHobbiesArea && l.id === 'hobbies' }]}
+          >
+            {l.label}
+          </a>
         ))}
       </nav>
 

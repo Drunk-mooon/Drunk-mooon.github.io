@@ -1,0 +1,612 @@
+---
+import { favoriteGames, favoriteAcg, favoriteBooks, buildMosaicColumns } from '../data/favorites';
+import type { MosaicColumn } from '../data/favorites';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const backHref = isZh ? '/zh/' : '/';
+const backLabel = isZh ? '返回主页' : 'Back to Home';
+
+const heading = isZh ? '爱好与画廊' : 'Hobbies & Galleries';
+const lead = isZh
+  ? '一些陪伴过我的游戏、动漫与书籍。点击任意画廊即可进入完整作品列表与大图浏览。'
+  : 'Games, anime, and books that have stayed with me. Click any gallery to explore the full collection.';
+
+const hobbies = [
+  '🎮 PC GAME',
+  '🎸 Guitar',
+  '✨ ACG',
+  '🏀 Basketball & NBA',
+  '📚 Reading',
+];
+
+const galleries: {
+  key: 'games' | 'acg' | 'reading';
+  href: string;
+  title: string;
+  subtitle: string;
+  count: number;
+  cta: string;
+  columns: MosaicColumn[];
+  reverse: boolean;
+  duration: string;
+}[] = [
+  {
+    key: 'games',
+    href: isZh ? '/zh/gallery/games/' : '/gallery/games/',
+    title: isZh ? '游戏画廊' : 'PC Games',
+    subtitle: isZh
+      ? '从荒野到深巢、从夜之城到 33 号远征队'
+      : 'Worlds explored across RPGs, metroidvanias, indies, and classics',
+    count: favoriteGames.length,
+    cta: isZh ? `浏览全部 ${favoriteGames.length} 款` : `Explore all ${favoriteGames.length}`,
+    columns: buildMosaicColumns(favoriteGames),
+    reverse: false,
+    duration: '82s',
+  },
+  {
+    key: 'acg',
+    href: isZh ? '/zh/gallery/acg/' : '/gallery/acg/',
+    title: isZh ? '动漫画廊' : 'ACG',
+    subtitle: isZh
+      ? '从第三新东京市到秋叶原，那些反复回味的故事'
+      : 'Anime series and films that left a lasting mark',
+    count: favoriteAcg.length,
+    cta: isZh ? `浏览全部 ${favoriteAcg.length} 部` : `Explore all ${favoriteAcg.length}`,
+    columns: buildMosaicColumns(favoriteAcg),
+    reverse: true,
+    duration: '56s',
+  },
+  {
+    key: 'reading',
+    href: isZh ? '/zh/gallery/reading/' : '/gallery/reading/',
+    title: isZh ? '阅读画廊' : 'Reading',
+    subtitle: isZh
+      ? '文学、哲学与幻想世界，那些读过仍常想起的书'
+      : 'Literature, philosophy, and fiction that left a lasting impression',
+    count: favoriteBooks.length,
+    cta: isZh ? `浏览全部 ${favoriteBooks.length} 本` : `Explore all ${favoriteBooks.length}`,
+    columns: buildMosaicColumns(favoriteBooks),
+    reverse: false,
+    duration: '74s',
+  },
+];
+
+const labelOf = (item: { title: string; title_zh: string }) =>
+  isZh ? item.title_zh : item.title;
+---
+
+<section class="hobbies-hub">
+  <div class="hub-topbar">
+    <a href={backHref} class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>{backLabel}</span>
+    </a>
+
+    <ul class="hub-pills" aria-label={isZh ? '兴趣标签' : 'Hobby tags'}>
+      {hobbies.map((h) => (
+        <li class="hub-pill">{h}</li>
+      ))}
+    </ul>
+  </div>
+
+  <header class="hub-header">
+    <h1>{heading}</h1>
+    <p class="lead">{lead}</p>
+  </header>
+
+  <div class="mosaic-stack">
+    {galleries.map((g) => (
+      <a
+        href={g.href}
+        class="mosaic-card"
+        aria-label={isZh ? `进入${g.title}（共 ${g.count} 部）` : `Open ${g.title} gallery (${g.count} items)`}
+      >
+        <div class="mosaic-head">
+          <div class="mosaic-head-left">
+            <span class="section-icon" aria-hidden="true">
+              {g.key === 'games' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="6" y1="12" x2="10" y2="12"></line>
+                  <line x1="8" y1="10" x2="8" y2="14"></line>
+                  <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                  <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                  <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                </svg>
+              ) : g.key === 'acg' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              )}
+            </span>
+            <div>
+              <div class="mosaic-title-row">
+                <h2>{g.title}</h2>
+                <span class="section-count">{g.count}</span>
+              </div>
+              <p class="mosaic-sub">{g.subtitle}</p>
+            </div>
+          </div>
+
+          <span class="mosaic-cta">
+            <span>{g.cta}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </span>
+        </div>
+
+        <div class="mosaic-viewport">
+          <div
+            class:list={['mosaic-track', { 'is-reverse': g.reverse }]}
+            style={`--mosaic-duration: ${g.duration};`}
+          >
+            {[0, 1].map((dupIdx) => (
+              <div class="mosaic-group" aria-hidden={dupIdx === 1 ? 'true' : undefined}>
+                {g.columns.map((col) => {
+                  if (col.kind === 'hero') {
+                    const name = labelOf(col.item);
+                    return (
+                      <div class="m-col m-col-hero">
+                        <figure class="m-tile m-tile-hero" title={dupIdx === 0 ? name : undefined}>
+                          <img src={col.item.image} alt={dupIdx === 0 ? name : ''} decoding="async" />
+                          <figcaption class="m-hero-label">{name}</figcaption>
+                        </figure>
+                      </div>
+                    );
+                  }
+                  if (col.kind === 'duo') {
+                    return (
+                      <div class="m-col m-col-duo">
+                        {col.items.map((it) => {
+                          const name = labelOf(it);
+                          return (
+                            <figure class="m-tile m-tile-duo" title={dupIdx === 0 ? name : undefined}>
+                              <img src={it.image} alt={dupIdx === 0 ? name : ''} decoding="async" />
+                            </figure>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+                  if (col.kind === 'top-med') {
+                    const mainName = labelOf(col.main);
+                    return (
+                      <div class="m-col m-col-mix">
+                        <figure class="m-tile m-tile-med" title={dupIdx === 0 ? mainName : undefined}>
+                          <img src={col.main.image} alt={dupIdx === 0 ? mainName : ''} decoding="async" />
+                        </figure>
+                        <div class="m-twins">
+                          {col.twins.map((it) => {
+                            const name = labelOf(it);
+                            return (
+                              <figure class="m-tile m-tile-mini" title={dupIdx === 0 ? name : undefined}>
+                                <img src={it.image} alt={dupIdx === 0 ? name : ''} decoding="async" />
+                              </figure>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  }
+                  if (col.kind === 'bot-med') {
+                    const mainName = labelOf(col.main);
+                    return (
+                      <div class="m-col m-col-mix">
+                        <div class="m-twins">
+                          {col.twins.map((it) => {
+                            const name = labelOf(it);
+                            return (
+                              <figure class="m-tile m-tile-mini" title={dupIdx === 0 ? name : undefined}>
+                                <img src={it.image} alt={dupIdx === 0 ? name : ''} decoding="async" />
+                              </figure>
+                            );
+                          })}
+                        </div>
+                        <figure class="m-tile m-tile-med" title={dupIdx === 0 ? mainName : undefined}>
+                          <img src={col.main.image} alt={dupIdx === 0 ? mainName : ''} decoding="async" />
+                        </figure>
+                      </div>
+                    );
+                  }
+                  const soloName = labelOf(col.item);
+                  return (
+                    <div class="m-col m-col-solo">
+                      <figure class="m-tile m-tile-med" title={dupIdx === 0 ? soloName : undefined}>
+                        <img src={col.item.image} alt={dupIdx === 0 ? soloName : ''} decoding="async" />
+                      </figure>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .hobbies-hub {
+    padding-top: 0.25rem;
+  }
+
+  .hub-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.36rem 0.85rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .back-link svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.18s var(--ease-out);
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent-border);
+    text-decoration: none;
+  }
+
+  .back-link:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .hub-pills {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .hub-pill {
+    padding: 0.26rem 0.72rem;
+    border-radius: 999px;
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    font-size: 0.79rem;
+    color: var(--color-muted);
+  }
+
+  .hub-header {
+    margin-bottom: 1.85rem;
+  }
+
+  .hub-header h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.6vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    margin-bottom: 0.35rem;
+  }
+
+  :global(html[lang="zh-CN"]) .hub-header h1 {
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- 宽幅多尺寸错落滑动马赛克画廊 ---------- */
+  .mosaic-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+  }
+
+  .mosaic-card {
+    display: block;
+    padding: 1.3rem 1.35rem 1.45rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.24s ease, box-shadow 0.26s var(--ease-out),
+      background-color 0.22s ease;
+  }
+
+  .mosaic-card:hover {
+    border-color: var(--color-accent-border);
+    box-shadow: var(--shadow-md);
+    background: var(--color-surface-hover);
+    text-decoration: none;
+  }
+
+  .mosaic-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem 1rem;
+    margin-bottom: 1.1rem;
+    padding: 0 0.2rem;
+  }
+
+  .mosaic-head-left {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .mosaic-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mosaic-title-row h2 {
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .mosaic-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--color-muted);
+  }
+
+  .mosaic-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.92rem;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-accent);
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  .mosaic-cta svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .mosaic-card:hover .mosaic-cta {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme="dark"]) .mosaic-card:hover .mosaic-cta {
+    color: #0d1118;
+  }
+
+  .mosaic-card:hover .mosaic-cta svg {
+    transform: translate(2px, -2px);
+  }
+
+  .mosaic-viewport {
+    overflow: hidden;
+    padding: 6px 0 8px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 3.5%,
+      #000 96.5%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 3.5%,
+      #000 96.5%,
+      transparent 100%
+    );
+  }
+
+  .mosaic-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: mosaic-slide var(--mosaic-duration, 70s) linear infinite;
+  }
+
+  .mosaic-track.is-reverse {
+    animation-direction: reverse;
+  }
+
+  .mosaic-card:hover .mosaic-track {
+    animation-play-state: paused;
+  }
+
+  .mosaic-group {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  /* 所有列严格等高 408px，内部所有海报严格 2:3 竖版比例 */
+  .m-col {
+    height: 408px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .m-col-hero {
+    width: 272px;
+  }
+
+  .m-col-duo {
+    width: 132px;
+    gap: 12px;
+  }
+
+  .m-col-mix {
+    width: 180px;
+    gap: 10px;
+  }
+
+  .m-col-solo {
+    width: 180px;
+    justify-content: center;
+  }
+
+  .m-twins {
+    display: flex;
+    gap: 10px;
+    height: 128px;
+  }
+
+  .m-tile {
+    position: relative;
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.22);
+    transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out),
+      border-color 0.22s ease;
+  }
+
+  .m-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .m-tile:hover {
+    transform: translateY(-3px) scale(1.025);
+    border-color: var(--color-accent-border);
+    box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.36);
+    z-index: 3;
+  }
+
+  .m-tile:hover img {
+    transform: scale(1.03);
+  }
+
+  .m-tile-hero {
+    width: 272px;
+    height: 408px;
+    border-radius: 13px;
+    border-color: var(--color-accent-border);
+    box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.32);
+  }
+
+  .m-hero-label {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.6rem 0.85rem 0.65rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 14, 22, 0.84) 100%);
+    color: #f8fafc;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .m-tile-hero:hover .m-hero-label,
+  .mosaic-card:hover .m-hero-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .m-tile-duo {
+    width: 132px;
+    height: 198px;
+  }
+
+  .m-tile-med {
+    width: 180px;
+    height: 270px;
+    border-radius: 11px;
+  }
+
+  .m-tile-mini {
+    width: 85px;
+    height: 128px;
+    border-radius: 8px;
+  }
+
+  @keyframes mosaic-slide {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .mosaic-card {
+      padding: 1rem 0.85rem 1.1rem;
+    }
+    .mosaic-group {
+      gap: 9px;
+      padding-right: 9px;
+    }
+    .m-col { height: 306px; }
+    .m-col-hero { width: 204px; }
+    .m-tile-hero { width: 204px; height: 306px; }
+    .m-col-duo { width: 99px; gap: 9px; }
+    .m-tile-duo { width: 99px; height: 148.5px; }
+    .m-col-mix { width: 135px; gap: 8px; }
+    .m-col-solo { width: 135px; }
+    .m-tile-med { width: 135px; height: 202px; }
+    .m-twins { gap: 8px; height: 96px; }
+    .m-tile-mini { width: 63.5px; height: 96px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mosaic-viewport {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .mosaic-track {
+      animation: none;
+    }
+    .mosaic-group[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>
